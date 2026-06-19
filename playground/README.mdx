@@ -1,16 +1,36 @@
-# Provider Component
+# Split Context
 
-<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/provider-component" />
+<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/split-context" />
 
-👨‍💼 We've noticed that when we change some of the Footer context stuff, we're
-actually rerendering the `App` and `Main` components even though those don't
-have anything to do with the Footer context.
+👨‍💼 Something you may have noticed is that the `FooterSetters` component is
+rerendering whenever the footer state changes, but that component doesn't
+actually depend on the footer state at all. All it cares about is the setter
+functions which never change!
 
-So we're going to take advantage of React's optimizations for reusing elements
-by creating a `FooterProvider` component and accepting `children`. That way
-whenever the Footer context changes, only the `FooterProvider` component and its
-consumers will rerender. React will be able to reuse the `children` element
-since that doesn't change when the Footer's state changes.
+Let's assume that `FooterSetters` is an expensive component to render. How could
+we prevent it from rerendering unnecessarily when the footer state changes?
 
-When you're finished, changing the footer color of setting the footer name
-should not cause the `App` or `Main` components to rerender.
+How about you split the context into two separate contexts: one for the state
+and one for the setters. For example:
+
+```tsx
+function SomeProvider() {
+	const [state, setState] = useState()
+	const setters = useMemo(() => ({ setState }), [setState])
+	const stateValue = useMemo(() => ({ state }), [state])
+	return (
+		<StateContext value={stateValue}>
+			<SettersContext value={setters}>{children}</SettersContext>
+		</StateContext>
+	)
+}
+```
+
+This way, `FooterSetters` can consume only the setters
+(which never change)!
+
+Give that a shot in this exercise (and for extra credit you can also `memo`-ize
+the `FooterSetters` component and it will _never_ rerender!).
+
+This is going to require a fair bit of refactoring, but it should be pretty
+quick. Make sure you check out how components rerender in the React DevTools!

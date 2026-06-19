@@ -1,41 +1,77 @@
 import { createContext, memo, use, useMemo, useState } from 'react'
 import * as ReactDOM from 'react-dom/client'
 
-const FooterContext = createContext<{
+// 🐨 rename this to FooterStateContext
+const FooterStateContext = createContext<{
 	color: string
-	// 🐨 add setColor to this type
-	setColor: (color: string) => void
+	// 🐨 move this to the new FooterDispatchContext
+	// setColor: (color: string) => void
 	name: string
-	// 🐨 add setName to this type
-	setName: (name: string) => void
+	// 🐨 move this to the new FooterDispatchContext
+	// setName: (name: string) => void
 } | null>(null)
+// 💯 If you want to be able to easily distinguish between the two providers in
+// the react dev tools, add a .displayName property to the context object:
+FooterStateContext.displayName = 'FooterStateContext'
 
-// 🐨 create a FooterProvider component here and move the color and name state
-// and context value to this component.
-// 💰 Make sure to accept a children prop and render the FooterContext with it
-function FooterProvider({ children } : { children : React.ReactNode } ) {
+// 🐨 create a FooterDispatchContext that has the setColor and setName properties
+const FooterDispatchContext = createContext<{
+	setColor: (color: string) => void
+	setName: (name: string) => void
+} | null>({
+	setColor: () => {},
+	setName: () => {},
+})
+FooterDispatchContext.displayName = 'FooterDispatchContext'
+
+function FooterProvider({ children }: { children: React.ReactNode }) {
 	console.log(`FooterProvider component start executing`)
-
+	
 	const [color, setColor] = useState('black')
 	const [name, setName] = useState('')
-	const value = useMemo(() => ({ color, name, setColor, setName }), [color, name])
-	
+
+	// 🐨 split this value into two variables: footerStateValue and footerDispatchValue
+	// const value = useMemo(
+	// 	() => ({ color, setColor, name, setName }),
+	// 	[color, name],
+	// )
+
+	const footerStateValue = useMemo(() => ( { color, name } ), [color, name])
+	const footerDispatchValue = useMemo(() => ( { setColor, setName } ), [])
+
 	console.log(`FooterProvider component start rendering`)
 
 	return (
-		<FooterContext value={value}>
-			{children}
-		</FooterContext>
-	)
+		// 🐨 render both context providers here with the appropriate values
+		// <FooterStateContext value={value}>{children}</FooterStateContext>
+
+		<FooterStateContext value={footerStateValue}>
+			<FooterDispatchContext value={footerDispatchValue}>
+				{children}
+			</FooterDispatchContext>
+		</FooterStateContext>	)
 }
 
-function useFooter() {
-	console.log(`useFooter() called`)
+// 🐨 rename this to useFooterState and update the implementation
+function useFooterState() {
+	console.log(`useFooterState() called`)
 
-	const context = use(FooterContext)
+	const context = use(FooterStateContext)
 	
 	if (!context) 
-		throw new Error('FooterContext not found')
+		throw new Error('FooterStateContext not found')
+	
+	return context
+}
+
+// 🐨 create a useFooterDispatch function similar to the hook above
+function useFooterDispatch() {
+	console.log(`useFooterDispatch() called`)
+
+	const context = use(FooterDispatchContext)
+	
+	if (!context) 
+		throw new Error('FooterDispatchContext not found')
 	
 	return context
 }
@@ -43,11 +79,12 @@ function useFooter() {
 const Footer = memo(function FooterImpl() {
 	console.log(`FooterImpl component start executing`)
 
-	const { color, name } = useFooter()
+	// 🐨 update this to useFooterState
+	const { color, name } = useFooterState()
 
 	console.log(`FooterImpl component start rendering`)
 	console.log(`FooterImpl component was rendered at`, new Date().toLocaleTimeString());
-
+	
 	return (
 		<footer style={{ color }}>
 			I am the ({color}) footer, {name || 'Unnamed'}
@@ -60,7 +97,7 @@ function Main({ footer }: { footer: React.ReactNode }) {
 
 	const [count, setCount] = useState(0)
 	const increment = () => setCount((c) => c + 1)
-	
+
 	console.log(`Main component start rendering`)
 
 	return (
@@ -71,15 +108,15 @@ function Main({ footer }: { footer: React.ReactNode }) {
 	)
 }
 
-// 🐨 remove these props
-function FooterSetters() {
-	console.log(`FooterSetters component start executing`)
-	
-	// 🐨 get setColor and setName from useFooter()
-	const { setColor, setName } = useFooter()
+// 💯 as extra credit, you can memo this component and it will *never* re-render
+const FooterSetters = memo(function FooterSettersImpl() {
+	console.log(`FooterSettersImpl component start executing`)
 
-	console.log(`FooterSetters component start rendering`)
-	
+	// 🐨 update this to useFooterDispatch
+	const { setColor, setName } = useFooterDispatch()
+
+	console.log(`FooterSettersImpl component start rendering`)
+
 	return (
 		<>
 			<div>
@@ -99,26 +136,19 @@ function FooterSetters() {
 			</div>
 		</>
 	)
-}
+})
 
 function App() {
 	console.log(`App component start executing`)
-	
+
 	const [appCount, setAppCount] = useState(0)
-	// 🐨 move the color, name, and value stuff to the new FooterProvider
-	// const [color, setColor] = useState('black')
-	// const [name, setName] = useState('')
-	// const value = useMemo(() => ({ color, name }), [color, name])
-	
+
 	console.log(`App component start rendering`)
-	
+
 	return (
-		// 🐨 render the FooterProvider here instead of the FooterContext
 		<FooterProvider>
 			<div>
-				{/* 🐨 remove these props */}
-				{/* <FooterSetters setName={setName} setColor={setColor} /> */}
-				<FooterSetters  />
+				<FooterSetters />
 				<button onClick={() => setAppCount((c) => c + 1)}>
 					The app count is {appCount}
 				</button>

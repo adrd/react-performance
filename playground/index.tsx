@@ -1,32 +1,31 @@
-import { createContext, use, useState } from 'react'
+import { createContext, use, useMemo, useState } from 'react'
 import * as ReactDOM from 'react-dom/client'
 
-// 🐨 create a ColorContext
 const ColorContext = createContext<string | null>(null)
 
 function useColor() {
 	console.log(`useColor() called`)
 
-	const context = use(ColorContext)
+	const color = use(ColorContext)
 
-	if (!context) {
-		throw new Error('ColorContext not found');
-	}
-
-	return context
+	if (!color) 
+		throw new Error('ColorContext not found')
+	
+	return color
 }
 
-// 🐨 remove the prop
-// function Footer({ color }: { color: string }) {
-function Footer() {
+function Footer({ name }: { name: string }) {
 	console.log(`Footer component start executing`)
 	
-	// 🐨 get the color from the ColorContext
 	const color = useColor()
-
+	
 	console.log(`Footer component start rendering`)
 
-	return <footer style={{ color }}>I am the ({color}) footer</footer>
+	return (
+		<footer style={{ color }}>
+			I am the ({color}) footer, {name || 'Unnamed'}
+		</footer>
+	)
 }
 
 function Main({ footer }: { footer: React.ReactNode }) {
@@ -45,18 +44,19 @@ function Main({ footer }: { footer: React.ReactNode }) {
 	)
 }
 
-// 🐨 create the <Footer /> out here and assign it to a footer variable
-const footer = <Footer />
-
 function App() {
 	console.log(`App component start executing`)
 	
-	const [color, setColor] = useState('black')
 	const [appCount, setAppCount] = useState(0)
+	const [color, setColor] = useState('black')
+	const [name, setName] = useState('Kody')
+
+	// 🐨 memoize the footer variable here with useMemo
+	// <Footer name={name} />
+	const footer = useMemo(() => ( <Footer name={name} /> ), [name]) 
 	
 	console.log(`App component start rendering`)
 
-	// 🐨 wrap all this with the ColorContext provider and pass the color
 	return (
 		<ColorContext value={color}>
 			<div>
@@ -68,11 +68,19 @@ function App() {
 						<button onClick={() => setColor('green')}>Green</button>
 					</div>
 				</div>
+				<div>
+					<p>Set the footer name:</p>
+					<label>
+						Name:
+						<input
+							value={name}
+							onChange={(e) => setName(e.currentTarget.value)}
+						/>
+					</label>
+				</div>
 				<button onClick={() => setAppCount((c) => c + 1)}>
 					The app count is {appCount}
 				</button>
-				{/* 🐨 remove the color prop and move this outside the component again */}
-				{/* <Main footer={<Footer color={color} />} /> */}
 				<Main footer={footer} />
 			</div>
 		</ColorContext>

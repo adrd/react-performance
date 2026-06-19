@@ -1,27 +1,29 @@
-import { createContext, memo, use, useState } from 'react'
+import { createContext, memo, use, useMemo, useState } from 'react'
 import * as ReactDOM from 'react-dom/client'
 
-const ColorContext = createContext<string | null>(null)
+const FooterContext = createContext<{
+	color: string
+	name: string
+} | null>(null)
 
-function useColor() {
-	console.log(`useColor() called`)
+function useFooter() {
+	console.log(`useFooter() called`)
 
-	const color = use(ColorContext)
+	const context = use(FooterContext)
+
+	if (!context) 
+		throw new Error('FooterContext not found')
 	
-	if (!color) 
-		throw new Error('ColorContext not found')
-	
-	return color
+	return context
 }
 
-// 🐨 memoize the Footer component with memo from 'react'
-const Footer = memo(function FooterImpl({ name }: { name: string }) {
-	console.log(`Footer component start executing`)
+const Footer = memo(function FooterImpl() {
+	console.log(`FooterImpl component start executing`)
 	
-	const color = useColor()
-
-	console.log(`Footer component start rendering`)
-	console.log("Footer was rendered at", new Date().toLocaleTimeString());
+	const { color, name } = useFooter()
+	
+	console.log(`FooterImpl component start rendering`)
+	console.log(`FooterImpl component was rendered at`, new Date().toLocaleTimeString());
 
 	return (
 		<footer style={{ color }}>
@@ -32,12 +34,12 @@ const Footer = memo(function FooterImpl({ name }: { name: string }) {
 
 function Main({ footer }: { footer: React.ReactNode }) {
 	console.log(`Main component start executing`)
-
+	
 	const [count, setCount] = useState(0)
 	const increment = () => setCount((c) => c + 1)
 
 	console.log(`Main component start rendering`)
-
+	
 	return (
 		<div>
 			<button onClick={increment}>The count is {count}</button>
@@ -46,42 +48,59 @@ function Main({ footer }: { footer: React.ReactNode }) {
 	)
 }
 
-function App() {
-	console.log(`App component start executing`)
+function FooterSetters({
+	setColor,
+	setName,
+}: {
+	setColor: (color: string) => void
+	setName: (name: string) => void
+}) {
 
-	const [appCount, setAppCount] = useState(0)
-	const [color, setColor] = useState('black')
-	const [name, setName] = useState('Kody')
-
-	console.log(`App component start rendering`)
+	console.log(`FooterSetters component start rendering`)
 
 	return (
-		<ColorContext value={color}>
+		<>
 			<div>
-				<div>
-					<p>Set the footer color:</p>
-					<div style={{ display: 'flex', gap: 4 }}>
-						<button onClick={() => setColor('black')}>Black</button>
-						<button onClick={() => setColor('blue')}>Blue</button>
-						<button onClick={() => setColor('green')}>Green</button>
-					</div>
+				<p>Set the footer color:</p>
+				<div style={{ display: 'flex', gap: 4 }}>
+					<button onClick={() => setColor('black')}>Black</button>
+					<button onClick={() => setColor('blue')}>Blue</button>
+					<button onClick={() => setColor('green')}>Green</button>
 				</div>
-				<div>
-					<p>Set the footer name:</p>
-					<label>
-						Name:
-						<input
-							value={name}
-							onChange={(e) => setName(e.currentTarget.value)}
-						/>
-					</label>
-				</div>
+			</div>
+			<div>
+				<p>Set the footer name:</p>
+				<label>
+					Name:
+					<input onChange={(e) => setName(e.currentTarget.value)} />
+				</label>
+			</div>
+		</>
+	)
+}
+
+function App() {
+	console.log(`App component start executing`)
+	
+	const [appCount, setAppCount] = useState(0)
+	const [color, setColor] = useState('black')
+	const [name, setName] = useState('')
+	
+	// 🐨 wrap this in useMemo
+	const value = useMemo(() => ( { color, name } ), [color, name]) 
+
+	console.log(`App component start rendering`)
+	
+	return (
+		<FooterContext value={value}>
+			<div>
+				<FooterSetters setName={setName} setColor={setColor} />
 				<button onClick={() => setAppCount((c) => c + 1)}>
 					The app count is {appCount}
 				</button>
-				<Main footer={<Footer name={name} />} />
+				<Main footer={<Footer />} />
 			</div>
-		</ColorContext>
+		</FooterContext>
 	)
 }
 

@@ -1,18 +1,16 @@
-# Element Props
+# Context
 
-<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/element-props" />
+<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/context" />
 
-🧝‍♂️ I've enhanced our app a bit to add some buttons that will control the color
-of our footer. This means we can't just render the component outside the `App`
-component since we need to pass the `color` as a prop. Feel free
-to <PrevDiffLink>check my work</PrevDiffLink>.
+👨‍💼 We now have a counter inside the `App` component and every time that count is
+incremented, we trigger a rerender of the `Footer` component! Have we lost the
+ability to take advantage of React's element optimization? No!
 
-👨‍💼 Yep, to make it work, Kellie had to render the `<Footer />` in `<Main />`
-which means the `<Footer />` gets rerendered every time we click the count
-button even if the color doesn't change.
+Instead of accepting the `color` via props, we can place it in a context provider
+that the `Footer` can consume. And with that, the `footer` no longer accepts any
+dynamic props so we can move it outside the `App` component again, which means
+the only way it can be rerendered is if the context changes (which is exactly
+what we want).
 
-So your job is to restructure things so the `Footer` only re-renders when the
-`color` is changed.
-
-Make sure to pull up the React DevTools to be certain incrementing the count
-doesn't trigger a rerender of the footer.
+When you're done, make certain that the `Footer` only rerenders when the `color`
+changes and not when the counters are incremented.

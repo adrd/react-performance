@@ -3,14 +3,37 @@ import * as ReactDOM from 'react-dom/client'
 
 const FooterContext = createContext<{
 	color: string
+	// 🐨 add setColor to this type
+	setColor: (color: string) => void
 	name: string
+	// 🐨 add setName to this type
+	setName: (name: string) => void
 } | null>(null)
+
+// 🐨 create a FooterProvider component here and move the color and name state
+// and context value to this component.
+// 💰 Make sure to accept a children prop and render the FooterContext with it
+function FooterProvider({ children } : { children : React.ReactNode } ) {
+	console.log(`FooterProvider component start executing`)
+
+	const [color, setColor] = useState('black')
+	const [name, setName] = useState('')
+	const value = useMemo(() => ({ color, name, setColor, setName }), [color, name])
+	
+	console.log(`FooterProvider component start rendering`)
+
+	return (
+		<FooterContext value={value}>
+			{children}
+		</FooterContext>
+	)
+}
 
 function useFooter() {
 	console.log(`useFooter() called`)
 
 	const context = use(FooterContext)
-
+	
 	if (!context) 
 		throw new Error('FooterContext not found')
 	
@@ -19,9 +42,9 @@ function useFooter() {
 
 const Footer = memo(function FooterImpl() {
 	console.log(`FooterImpl component start executing`)
-	
+
 	const { color, name } = useFooter()
-	
+
 	console.log(`FooterImpl component start rendering`)
 	console.log(`FooterImpl component was rendered at`, new Date().toLocaleTimeString());
 
@@ -34,12 +57,12 @@ const Footer = memo(function FooterImpl() {
 
 function Main({ footer }: { footer: React.ReactNode }) {
 	console.log(`Main component start executing`)
-	
+
 	const [count, setCount] = useState(0)
 	const increment = () => setCount((c) => c + 1)
-
-	console.log(`Main component start rendering`)
 	
+	console.log(`Main component start rendering`)
+
 	return (
 		<div>
 			<button onClick={increment}>The count is {count}</button>
@@ -48,16 +71,15 @@ function Main({ footer }: { footer: React.ReactNode }) {
 	)
 }
 
-function FooterSetters({
-	setColor,
-	setName,
-}: {
-	setColor: (color: string) => void
-	setName: (name: string) => void
-}) {
+// 🐨 remove these props
+function FooterSetters() {
+	console.log(`FooterSetters component start executing`)
+	
+	// 🐨 get setColor and setName from useFooter()
+	const { setColor, setName } = useFooter()
 
 	console.log(`FooterSetters component start rendering`)
-
+	
 	return (
 		<>
 			<div>
@@ -83,24 +105,26 @@ function App() {
 	console.log(`App component start executing`)
 	
 	const [appCount, setAppCount] = useState(0)
-	const [color, setColor] = useState('black')
-	const [name, setName] = useState('')
+	// 🐨 move the color, name, and value stuff to the new FooterProvider
+	// const [color, setColor] = useState('black')
+	// const [name, setName] = useState('')
+	// const value = useMemo(() => ({ color, name }), [color, name])
 	
-	// 🐨 wrap this in useMemo
-	const value = useMemo(() => ( { color, name } ), [color, name]) 
-
 	console.log(`App component start rendering`)
 	
 	return (
-		<FooterContext value={value}>
+		// 🐨 render the FooterProvider here instead of the FooterContext
+		<FooterProvider>
 			<div>
-				<FooterSetters setName={setName} setColor={setColor} />
+				{/* 🐨 remove these props */}
+				{/* <FooterSetters setName={setName} setColor={setColor} /> */}
+				<FooterSetters  />
 				<button onClick={() => setAppCount((c) => c + 1)}>
 					The app count is {appCount}
 				</button>
 				<Main footer={<Footer />} />
 			</div>
-		</FooterContext>
+		</FooterProvider>
 	)
 }
 

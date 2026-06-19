@@ -1,18 +1,16 @@
-# Memoize Context
+# Provider Component
 
-<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/memoize-context" />
+<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/provider-component" />
 
-🧝‍♂️ I've taken the `name` and `color` state and combined them into a single
-`FooterContext` as well as extracted some of the UI into a `FooterSetters`
-component (for all the stuff that allows you to control the `Footer`). Feel free
-to <PrevDiffLink>check my work</PrevDiffLink> to inspect the changes if you
-want.
+👨‍💼 We've noticed that when we change some of the Footer context stuff, we're
+actually rerendering the `App` and `Main` components even though those don't
+have anything to do with the Footer context.
 
-👨‍💼 Great, now if you pull up the React DevTools, you'll notice all the
-components rerender whenever you change the counter in the App component. This
-is happening because the `FooterContext` is a new `value` prop every
-render.
+So we're going to take advantage of React's optimizations for reusing elements
+by creating a `FooterProvider` component and accepting `children`. That way
+whenever the Footer context changes, only the `FooterProvider` component and its
+consumers will rerender. React will be able to reuse the `children` element
+since that doesn't change when the Footer's state changes.
 
-So if you memoize the `value` prop with `useMemo`, you can prevent the
-unnecessary rerender of consuming components when the `value` prop doesn't
-change.
+When you're finished, changing the footer color of setting the footer name
+should not cause the `App` or `Main` components to rerender.

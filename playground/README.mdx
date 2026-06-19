@@ -1,18 +1,18 @@
-# Reusing Elements
+# Element Props
 
-<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/reusing-elements" />
+<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/element-props" />
 
-👨‍💼 We're going to be building a simple user interface and in the process we want
-to limit unnecessary renders as much as possible (not because it's necessary
-for this specific application, but because it's a useful exercise for you to
-learn how to do for when it is necessary).
+🧝‍♂️ I've enhanced our app a bit to add some buttons that will control the color
+of our footer. This means we can't just render the component outside the `App`
+component since we need to pass the `color` as a prop. Feel free
+to <PrevDiffLink>check my work</PrevDiffLink>.
 
-Right now, when you click the counter button, both the `App` and `Footer`
-components rerender.
+👨‍💼 Yep, to make it work, Kellie had to render the `<Footer />` in `<Main />`
+which means the `<Footer />` gets rerendered every time we click the count
+button even if the color doesn't change.
 
-But the `Footer` component doesn't change so that render is unnecessary. So
-please take advantage of React's element optimization by creating a `Footer`
-element outside the `App` so you can render that inline in the `App` component.
+So your job is to restructure things so the `Footer` only re-renders when the
+`color` is changed.
 
-Make sure to check the before/after using the React DevTools so you know that
-your work is making a difference.
+Make sure to pull up the React DevTools to be certain incrementing the count
+doesn't trigger a rerender of the footer.

@@ -111,14 +111,14 @@ const Globe = animated(
 
 function GlobeContainer({ size = 400 }) {
 	console.log(`GlobeContainer start executing`)
-	
+
 	const [state, setState] = useState({
 		lat: 0,
 		lng: 0,
 		userLat: 0,
 		userLng: 0,
 	})
-	
+
 	useEffect(() => {
 		navigator.geolocation.getCurrentPosition((position) =>
 			setState({
@@ -129,26 +129,26 @@ function GlobeContainer({ size = 400 }) {
 			}),
 		)
 	}, [setState])
-	
+
 	// Panning
 	const { lat, lng } = useSpring({
 		lat: state.lat,
 		lng: state.lng,
 	})
-	
+
 	// Zooming (use cmd/ctrl + scroll to zoom)
 	const [zoom, setZoom] = useState({
 		wheeling: false,
 		scale: 1,
 	})
-	
+
 	const canvasRef = useRef<HTMLDivElement>(null)
-	
+
 	const bind = useWheel(
 		({ wheeling, metaKey, delta: [_deltaX, deltaY], event }) => {
 			if (metaKey && event) {
 				const newScale = Math.min(Math.max(zoom.scale + deltaY / 600, 0.2), 10)
-				
+
 				setZoom({
 					...zoom,
 					scale: newScale,

@@ -1,25 +1,18 @@
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import * as ReactDOM from 'react-dom/client'
 import './index.css'
-// 💣 remove this import
-// import Globe from './globe.tsx'
 
-// 🐨 use lazy to create a Globe component which uses a dynamic import
-// to get the Globe component from the './globe' module.
-const Globe = lazy(() => import('./globe.tsx'))
+// 🧝‍♂️ I just gave this arrow function a name and passed it to lazy
+const loadGlobe = () => import('./globe.tsx')
+const Globe = lazy(loadGlobe)
 
 function App() {
 	console.log(`App component start executing`)
 	
 	const [showGlobe, setShowGlobe] = useState(false)
 	
-	// 🐨 wrap the code below in a <Suspense /> component
-	// with a fallback.
-	// 💰 try putting it in a few different places and observe how that
-	// impacts the user experience.
-
 	console.log(`App component start rendering`)
-	
+
 	return (
 		<div
 			style={{
@@ -31,7 +24,12 @@ function App() {
 				padding: '2rem',
 			}}
 		>
-			<label style={{ marginBottom: '1rem' }}>
+			<label
+				style={{ marginBottom: '1rem' }}
+				// 🐨 add onFocus and onPointerEnter events and set them to loadGlobe
+				onFocus={loadGlobe}
+				onPointerEnter={loadGlobe}
+			>
 				<input
 					type="checkbox"
 					checked={showGlobe}
@@ -40,8 +38,7 @@ function App() {
 				{' show globe'}
 			</label>
 			<div style={{ width: 400, height: 400 }}>
-				{/* 🐨 stick a Suspense boundary around this with a fallback of "loading..." */}
-				<Suspense fallback='loading...'>
+				<Suspense fallback="loading...">
 					{showGlobe ? <Globe /> : null}
 				</Suspense>
 			</div>

@@ -1,24 +1,21 @@
-.pin-0 {
-	animation: pulse 2s cubic-bezier(0, 0.55, 0.45, 1) infinite;
-	pointer-events: none;
-}
-.pin-1 {
-	animation: pulse 2s cubic-bezier(0, 0.55, 0.45, 1) infinite;
-	animation-delay: 1s;
-	pointer-events: none;
-}
+[role='listbox'] {
+	height: 300px;
+	width: 300px;
+	overflow-y: scroll;
+	margin: 0;
+	background-color: #eee;
+	padding: 0;
+	list-style: none;
+	position: relative;
 
-@keyframes pulse {
-	0% {
-		opacity: 0;
-		r: 0;
-	}
-	50% {
-		opacity: 1;
-		r: auto;
-	}
-	100% {
-		opacity: 0;
-		r: auto;
+	[role='option'] {
+		height: 20px;
+		&[aria-selected='true'] {
+			font-weight: bold;
+		}
+		&[data-hovered='true'],
+		&[data-focused='true'] {
+			background-color: #ddd;
+		}
 	}
 }

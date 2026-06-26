@@ -1,8 +1,8 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useState, useTransition } from 'react'
 import * as ReactDOM from 'react-dom/client'
 import './index.css'
+import { useSpinDelay } from 'spin-delay'
 
-// 🧝‍♂️ I just gave this arrow function a name and passed it to lazy
 const loadGlobe = () => import('./globe.tsx')
 const Globe = lazy(loadGlobe)
 
@@ -10,9 +10,14 @@ function App() {
 	console.log(`App component start executing`)
 	
 	const [showGlobe, setShowGlobe] = useState(false)
+	// 🐨 get the startTransition function from useTransition
+	const [isTransitionPending, startTransition] = useTransition()
+	
+	// 💯 use useSpinDelay to avoid a flash of pending state here
+	const isPending = useSpinDelay(isTransitionPending)
 	
 	console.log(`App component start rendering`)
-
+	
 	return (
 		<div
 			style={{
@@ -22,23 +27,27 @@ function App() {
 				justifyContent: 'center',
 				height: '100%',
 				padding: '2rem',
+				// 🐨 set the opacity to 0.6 if we're currently pending as a simple pending state
+				opacity: isPending ? 0.6 : 1
 			}}
 		>
 			<label
 				style={{ marginBottom: '1rem' }}
-				// 🐨 add onFocus and onPointerEnter events and set them to loadGlobe
 				onFocus={loadGlobe}
 				onPointerEnter={loadGlobe}
 			>
 				<input
 					type="checkbox"
 					checked={showGlobe}
-					onChange={(e) => setShowGlobe(e.currentTarget.checked)}
+					// 🐨 wrap setShowGlobe in startTransition
+					onChange={(e) =>
+						startTransition(() => setShowGlobe(e.currentTarget.checked))
+					}
 				/>
 				{' show globe'}
 			</label>
 			<div style={{ width: 400, height: 400 }}>
-				<Suspense fallback="loading...">
+				<Suspense>
 					{showGlobe ? <Globe /> : null}
 				</Suspense>
 			</div>

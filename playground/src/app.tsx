@@ -68,16 +68,26 @@ function CityChooser() {
 					</button>
 				</div>
 				<ul {...getMenuProps({ style: { opacity: isPending ? 0.6 : 1 } })}>
-					{cities.map((city, index) => (
-						<ListItem
-							key={city.id}
-							index={index}
-							selectedCity={selectedCity}
-							highlightedIndex={highlightedIndex}
-							city={city}
-							getItemProps={getItemProps}
-						/>
-					))}
+					{cities.map((city, index) => {
+						// 🐨 compute the isHighlighted and isSelected states here and pass them as props
+						const isSelected = selectedCity?.id === city.id
+						const isHighlighted = highlightedIndex === index
+						
+						return (
+							<ListItem
+								key={city.id}
+								index={index}
+								// 💣 remove this prop
+								// selectedCity={selectedCity}
+								isSelected={isSelected}
+								// 💣 remove this prop
+								// highlightedIndex={highlightedIndex}
+								isHighlighted={isHighlighted}
+								city={city}
+								getItemProps={getItemProps}
+							/>
+						)
+					})}
 				</ul>
 			</div>
 		</div>
@@ -88,23 +98,22 @@ const ListItem = memo(
 	function ListItem<City extends { id: string; name: string }>({
 		index,
 		city,
-		selectedCity,
-		highlightedIndex,
+		isSelected,
+		isHighlighted,
 		getItemProps,
 	}: {
 		index: number
 		city: City
-		selectedCity: City | null
-		highlightedIndex: number
+		// 🐨 remove this and replace it with an isSelected prop
+		// selectedCity: City | null
+		isSelected: boolean
+		// 🐨 remove this and replace it with an isHighlighted prop
+		// highlightedIndex: number
+		isHighlighted: boolean
 		getItemProps: UseComboboxPropGetters<City>['getItemProps']
 	}) {
-		console.log(`ListItem start executing`)
-		
-		const isSelected = selectedCity?.id === city.id
-		const isHighlighted = highlightedIndex === index
-		
 		console.log(`ListItem start rendering`)
-
+		
 		return (
 			<li
 				key={city.id}
@@ -121,21 +130,17 @@ const ListItem = memo(
 			</li>
 		)
 	},
-	// 🐨 add a custom comparator function here make sure to handle the following cases:
-	// 1. if the props "index", "city", or "getItemProps" change
-	// 2. if the item's "selected" state has changed
-	// 3. if the item's "highlighted" state has changed
-	(prevProps, nextProps) => {
-		const prevIsSelected = prevProps.selectedCity?.id === prevProps.city.id
-		const nextIsSelected = nextProps.selectedCity?.id === nextProps.city.id
-		const prevIsHighlighted = prevProps.highlightedIndex === prevProps.index
-		const nextIsHighlighted = nextProps.highlightedIndex === nextProps.index
-		return (
-			prevProps.index === nextProps.index &&
-			prevProps.city === nextProps.city &&
-			prevProps.getItemProps === nextProps.getItemProps &&
-			prevIsSelected === nextIsSelected &&
-			prevIsHighlighted === nextIsHighlighted
-		)
-	},
+	// 💣 remove this custom comparator
+	// (prevProps, nextProps) => {
+	// 	const prevIsSelected = prevProps.selectedCity?.id === prevProps.city.id
+	// 	const nextIsSelected = nextProps.selectedCity?.id === nextProps.city.id
+	// 	const prevIsHighlighted = prevProps.highlightedIndex === prevProps.index
+	// 	const nextIsHighlighted = nextProps.highlightedIndex === nextProps.index
+	// 	return (
+	// 		prevProps.index === nextProps.index &&
+	// 		prevProps.city === nextProps.city &&
+	// 		prevIsSelected === nextIsSelected &&
+	// 		prevIsHighlighted === nextIsHighlighted
+	// 	)
+	// },
 )

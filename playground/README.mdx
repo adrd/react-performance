@@ -1,18 +1,14 @@
-# Custom Comparator
+# Primitives
 
-<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/custom-comparator" />
+<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/primitives" />
 
-👨‍💼 We've improved things so the `ListItem` components don't rerender when there
-are unrelated changes, but what if there are changes to the list item state?
+👨‍💼 I would love to have the performance improvement without all the complexity
+of the custom comparator function.
 
-Hover over one of the list items and notice they all rerender. But we really
-only need the hovered item to rerender (as well as the one that's no longer
-highlighted).
+The default comparator function is a simple `===` comparison. So if we changed
+the props a bit, we could take advantage of this.
 
-So let's add a custom comparator to the `memo` call in `ListItem` to only
-rerender when the changed props will affect the output.
-
-Here's an example of the comparator:
+Remember our Avatar example before?
 
 ```tsx
 const Avatar = memo(
@@ -24,20 +20,34 @@ const Avatar = memo(
 			prevProps.user.avatarUrl === nextProps.user.avatarUrl
 		const nameUnchanged = prevProps.user.name === nextProps.user.name
 		// return true if we don't want to re-render
-		return avatarUnchanged && nameUnchanged
+		return avatarUnchanged || nameUnchanged
 	},
 )
 ```
 
-So even if the user object changes, the `Avatar` component will only rerender if
-the `avatarUrl` or `name` properties change.
+We could change the props for this component to be primitives instead of objects.
 
-By default, React just checks the reference of the props, so by providing a
-custom comparator, we override that default behavior to have a more fine-grained
-control over when the component should rerender.
+```tsx
+const Avatar = memo(function Avatar({
+	avatarUrl,
+	name,
+}: {
+	avatarUrl: string
+	name: string
+}) {
+	return <img src={avatarUrl} alt={name} />
+})
+```
 
-So let's add a custom comparator to the `ListItem` component so it only rerenders
-when absolutely necessary.
+And now we can use the default comparator function without specifying our own
+because a simple check with `===` will be enough.
 
-Pull up the React Profiler and the DevTools Performance tab to see the impact
-of this optimization as you hover over different list items.
+Let's do this for our `ListItem`.
+
+And make sure to check the before/after of your work!
+
+<callout-info>
+	🚨 There is no change in how many times the ListItem renders with this change
+	so the tests will be passing from the start. But you'll want to make sure the
+	tests continue to pass when you're finished.
+</callout-info>

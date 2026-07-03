@@ -1,5 +1,5 @@
 import { type UseComboboxPropGetters } from 'downshift'
-import { memo, Suspense, use, useState, useTransition } from 'react'
+import { Suspense, memo, use, useState, useTransition } from 'react'
 import { useSpinDelay } from 'spin-delay'
 import { searchCities } from './cities/index.ts'
 import './index.css'
@@ -29,7 +29,7 @@ function CityChooser() {
 	const isPending = useSpinDelay(isTransitionPending)
 	
 	console.log(`CityChooser component start rendering`)
-	
+
 	const {
 		selectedItem: selectedCity,
 		highlightedIndex,
@@ -84,40 +84,58 @@ function CityChooser() {
 	)
 }
 
-// 🐨 wrap this in memo from React
-const ListItem = memo(function ListItem<City extends { id: string; name: string }>({
-	index,
-	city,
-	selectedCity,
-	highlightedIndex,
-	getItemProps,
-}: {
-	index: number
-	city: City
-	selectedCity: City | null
-	highlightedIndex: number
-	getItemProps: UseComboboxPropGetters<City>['getItemProps']
-}) {
-	console.log(`ListItem start executing`)
-	
-	const isSelected = selectedCity?.id === city.id
-	const isHighlighted = highlightedIndex === index
-	
-	console.log(`ListItem start rendering`)
+const ListItem = memo(
+	function ListItem<City extends { id: string; name: string }>({
+		index,
+		city,
+		selectedCity,
+		highlightedIndex,
+		getItemProps,
+	}: {
+		index: number
+		city: City
+		selectedCity: City | null
+		highlightedIndex: number
+		getItemProps: UseComboboxPropGetters<City>['getItemProps']
+	}) {
+		console.log(`ListItem start executing`)
+		
+		const isSelected = selectedCity?.id === city.id
+		const isHighlighted = highlightedIndex === index
+		
+		console.log(`ListItem start rendering`)
 
-	return (
-		<li
-			key={city.id}
-			{...getItemProps({
-				index,
-				item: city,
-				style: {
-					fontWeight: isSelected ? 'bold' : 'normal',
-					backgroundColor: isHighlighted ? 'lightgray' : 'inherit',
-				},
-			})}
-		>
-			{city.name}
-		</li>
-	)
-})
+		return (
+			<li
+				key={city.id}
+				{...getItemProps({
+					index,
+					item: city,
+					style: {
+						fontWeight: isSelected ? 'bold' : 'normal',
+						backgroundColor: isHighlighted ? 'lightgray' : 'inherit',
+					},
+				})}
+			>
+				{city.name}
+			</li>
+		)
+	},
+	// 🐨 add a custom comparator function here make sure to handle the following cases:
+	// 1. if the props "index", "city", or "getItemProps" change
+	// 2. if the item's "selected" state has changed
+	// 3. if the item's "highlighted" state has changed
+	(prevProps, nextProps) => {
+		const prevIsSelected = prevProps.selectedCity?.id === prevProps.city.id
+		const nextIsSelected = nextProps.selectedCity?.id === nextProps.city.id
+		const prevIsHighlighted = prevProps.highlightedIndex === prevProps.index
+		const nextIsHighlighted = nextProps.highlightedIndex === nextProps.index
+		return (
+			prevProps.index === nextProps.index &&
+			prevProps.city === nextProps.city &&
+			prevProps.getItemProps === nextProps.getItemProps &&
+			prevIsSelected === nextIsSelected &&
+			prevIsHighlighted === nextIsHighlighted
+		)
+	},
+)

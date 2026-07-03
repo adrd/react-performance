@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
-import { searchCities } from './cities/index.ts'
+import { searchCities } from './cities/legacy'
+// 🐨 uncomment this import and then check the DevTools -> Sources -> Threads
+// and you should see an entry for the filter-cities.worker.ts when you're finished
+// import './cities/index.ts'
 import './index.css'
 import { useCombobox, useForceRerender } from './utils'
 
@@ -9,8 +12,10 @@ export function App() {
 	const forceRerender = useForceRerender()
 	const [inputValue, setInputValue] = useState('')
 	
-	// 🐨 wrap this searchCities in a call to `useMemo`
-	const cities = useMemo(() => searchCities(inputValue).slice(0, 500), [inputValue])
+	const cities = useMemo(
+		() => searchCities(inputValue).slice(0, 500),
+		[inputValue],
+	)
 	
 	const {
 		selectedItem: selectedCity,
@@ -33,11 +38,11 @@ export function App() {
 			),
 			itemToString: (city) => (city ? city.name : ''),
 		})
-
-	console.log(`App component start rendering`)
 		
-	return (
-		<div className="city-app">
+		console.log(`App component start rendering`)
+
+		return (
+			<div className="city-app">
 			<button onClick={forceRerender}>force rerender</button>
 			<div>
 				<label {...getLabelProps()}>Find a city</label>

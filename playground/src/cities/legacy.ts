@@ -1,3 +1,4 @@
+// 💣 delete this file
 import { matchSorter } from 'match-sorter'
 import cities from './us-cities.json'
 

@@ -1,21 +1,34 @@
-import { useMemo, useState } from 'react'
-import { searchCities } from './cities/legacy'
+import { Suspense, use, useState, useTransition } from 'react'
+import { useSpinDelay } from 'spin-delay'
+// import { searchCities } from './cities/legacy'
 // 🐨 uncomment this import and then check the DevTools -> Sources -> Threads
 // and you should see an entry for the filter-cities.worker.ts when you're finished
-// import './cities/index.ts'
+import { searchCities } from './cities/index.ts'
 import './index.css'
 import { useCombobox, useForceRerender } from './utils'
 
+const initialCitiesPromise = searchCities('')
+
 export function App() {
-	console.log(`App component start executing`)
+	return (
+		<Suspense fallback="Loading...">
+			<CityChooser/>
+		</Suspense>
+	)
+}
+
+
+function CityChooser() {
+	console.log(`CityChooser component start executing`)
 	
 	const forceRerender = useForceRerender()
+
+	const [isTransitionPending, startTransition] = useTransition()
 	const [inputValue, setInputValue] = useState('')
+	const [citiesPromise, setCitiesPromise] = useState(initialCitiesPromise)
+	const cities = use(citiesPromise)
 	
-	const cities = useMemo(
-		() => searchCities(inputValue).slice(0, 500),
-		[inputValue],
-	)
+	const isPending = useSpinDelay(isTransitionPending)
 	
 	const {
 		selectedItem: selectedCity,
@@ -28,8 +41,16 @@ export function App() {
 	} = useCombobox({
 		items: cities,
 		inputValue,
-		onInputValueChange: ({ inputValue: newValue = '' }) =>
-			setInputValue(newValue),
+		onInputValueChange: ({ inputValue: newValue = '' }) => {
+			console.log(`onInputValueChange() called for ${newValue}`)
+
+			setInputValue(newValue)
+
+			startTransition(() => {
+				setCitiesPromise(searchCities(newValue))
+			})
+
+		},
 		onSelectedItemChange: ({ selectedItem: selectedCity }) =>
 			alert(
 				selectedCity
@@ -39,7 +60,7 @@ export function App() {
 			itemToString: (city) => (city ? city.name : ''),
 		})
 		
-		console.log(`App component start rendering`)
+		console.log(`CityChooser component start rendering`)
 
 		return (
 			<div className="city-app">
@@ -52,7 +73,7 @@ export function App() {
 						&#10005;
 					</button>
 				</div>
-				<ul {...getMenuProps()}>
+				<ul {...getMenuProps({ style: { opacity: isPending ? 0.6 : 1 } })}>
 					{cities.map((city, index) => {
 						const isSelected = selectedCity?.id === city.id
 						const isHighlighted = highlightedIndex === index

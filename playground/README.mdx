@@ -1,53 +1,26 @@
-# Primitives
+# Virtualizer
 
-<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/primitives" />
+<EpicVideo url="https://www.epicreact.dev/workshops/react-performance/virtualizer" />
 
-👨‍💼 I would love to have the performance improvement without all the complexity
-of the custom comparator function.
+Hover over one of the items with CPU 6x throttle and it's crazy slow despite
+only re-rendering the ListItem
 
-The default comparator function is a simple `===` comparison. So if we changed
-the props a bit, we could take advantage of this.
+👨‍💼 I've noticed that we're only rendering the top 500 matches and our users are
+frustrated because they like scrolling for eternity. We tried to explain to
+them about React's reconciliation and commit phases, but they just smiled, gave
+us a high five and said "You're smart! I'm sure you can do this!" 🤷‍♂️
 
-Remember our Avatar example before?
+🧝‍♂️ I've <PrevDiffLink>removed the `.slice(0, 500)`</PrevDiffLink> and now we're
+rendering all the items. Even without throttling your CPU, you should notice a
+serious performance problem here any time there's any render of any kind. You'll
+notice this especially when React needs to render all the items. For example,
+you can type a search query, then clear it and you'll definitely notice it then.
 
-```tsx
-const Avatar = memo(
-	function Avatar({ user }: { user: User }) {
-		return <img src={user.avatarUrl} alt={user.name} />
-	},
-	(prevProps, nextProps) => {
-		const avatarUnchanged =
-			prevProps.user.avatarUrl === nextProps.user.avatarUrl
-		const nameUnchanged = prevProps.user.name === nextProps.user.name
-		// return true if we don't want to re-render
-		return avatarUnchanged || nameUnchanged
-	},
-)
-```
+Go ahead and try doing some profiling if you like, but I think you know what you
+need to do. You need to window this stuff! Run less code, and speed up your
+component.
 
-We could change the props for this component to be primitives instead of objects.
-
-```tsx
-const Avatar = memo(function Avatar({
-	avatarUrl,
-	name,
-}: {
-	avatarUrl: string
-	name: string
-}) {
-	return <img src={avatarUrl} alt={name} />
-})
-```
-
-And now we can use the default comparator function without specifying our own
-because a simple check with `===` will be enough.
-
-Let's do this for our `ListItem`.
-
-And make sure to check the before/after of your work!
-
-<callout-info>
-	🚨 There is no change in how many times the ListItem renders with this change
-	so the tests will be passing from the start. But you'll want to make sure the
-	tests continue to pass when you're finished.
-</callout-info>
+👨‍💼 Ok, you should be good to go! Note that 💰 Marty the Money Bag will be
+holding your hand for some stuff a tiny bit for things that are specific to how
+you integrate `downshift` and `@tanstack/react-virtual`. 🐨 Kody the Koala will
+be there to help you know what changes you need to make. Good luck!

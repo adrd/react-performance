@@ -5,7 +5,7 @@ import cities from './us-cities.json'
 const allCities = cities.map((city, index) => ({ ...city, id: String(index) }))
 
 export async function searchCities(input: string) {
-	return matchSorter(allCities, input, { keys: ['name'] }).slice(0, 500)
+	return matchSorter(allCities, input, { keys: ['name'] })
 }
 
 const exposed = { searchCities }

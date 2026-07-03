@@ -1,8 +1,6 @@
-import { Suspense, use, useState, useTransition } from 'react'
+import { type UseComboboxPropGetters } from 'downshift'
+import { memo, Suspense, use, useState, useTransition } from 'react'
 import { useSpinDelay } from 'spin-delay'
-// import { searchCities } from './cities/legacy'
-// 🐨 uncomment this import and then check the DevTools -> Sources -> Threads
-// and you should see an entry for the filter-cities.worker.ts when you're finished
 import { searchCities } from './cities/index.ts'
 import './index.css'
 import { useCombobox, useForceRerender } from './utils'
@@ -10,25 +8,27 @@ import { useCombobox, useForceRerender } from './utils'
 const initialCitiesPromise = searchCities('')
 
 export function App() {
+	console.log(`App component start rendering`)
+
 	return (
 		<Suspense fallback="Loading...">
-			<CityChooser/>
+			<CityChooser />
 		</Suspense>
 	)
 }
-
 
 function CityChooser() {
 	console.log(`CityChooser component start executing`)
 	
 	const forceRerender = useForceRerender()
-
 	const [isTransitionPending, startTransition] = useTransition()
 	const [inputValue, setInputValue] = useState('')
 	const [citiesPromise, setCitiesPromise] = useState(initialCitiesPromise)
 	const cities = use(citiesPromise)
 	
 	const isPending = useSpinDelay(isTransitionPending)
+	
+	console.log(`CityChooser component start rendering`)
 	
 	const {
 		selectedItem: selectedCity,
@@ -42,28 +42,22 @@ function CityChooser() {
 		items: cities,
 		inputValue,
 		onInputValueChange: ({ inputValue: newValue = '' }) => {
-			console.log(`onInputValueChange() called for ${newValue}`)
-
 			setInputValue(newValue)
-
 			startTransition(() => {
 				setCitiesPromise(searchCities(newValue))
 			})
-
 		},
 		onSelectedItemChange: ({ selectedItem: selectedCity }) =>
 			alert(
 				selectedCity
-				? `You selected ${selectedCity.name}`
-				: 'Selection Cleared',
+					? `You selected ${selectedCity.name}`
+					: 'Selection Cleared',
 			),
-			itemToString: (city) => (city ? city.name : ''),
-		})
-		
-		console.log(`CityChooser component start rendering`)
+		itemToString: (city) => (city ? city.name : ''),
+	})
 
-		return (
-			<div className="city-app">
+	return (
+		<div className="city-app">
 			<button onClick={forceRerender}>force rerender</button>
 			<div>
 				<label {...getLabelProps()}>Find a city</label>
@@ -74,27 +68,56 @@ function CityChooser() {
 					</button>
 				</div>
 				<ul {...getMenuProps({ style: { opacity: isPending ? 0.6 : 1 } })}>
-					{cities.map((city, index) => {
-						const isSelected = selectedCity?.id === city.id
-						const isHighlighted = highlightedIndex === index
-						return (
-							<li
-								key={city.id}
-								{...getItemProps({
-									index,
-									item: city,
-									style: {
-										fontWeight: isSelected ? 'bold' : 'normal',
-										backgroundColor: isHighlighted ? 'lightgray' : 'inherit',
-									},
-								})}
-							>
-								{city.name}
-							</li>
-						)
-					})}
+					{cities.map((city, index) => (
+						<ListItem
+							key={city.id}
+							index={index}
+							selectedCity={selectedCity}
+							highlightedIndex={highlightedIndex}
+							city={city}
+							getItemProps={getItemProps}
+						/>
+					))}
 				</ul>
 			</div>
 		</div>
 	)
 }
+
+// 🐨 wrap this in memo from React
+const ListItem = memo(function ListItem<City extends { id: string; name: string }>({
+	index,
+	city,
+	selectedCity,
+	highlightedIndex,
+	getItemProps,
+}: {
+	index: number
+	city: City
+	selectedCity: City | null
+	highlightedIndex: number
+	getItemProps: UseComboboxPropGetters<City>['getItemProps']
+}) {
+	console.log(`ListItem start executing`)
+	
+	const isSelected = selectedCity?.id === city.id
+	const isHighlighted = highlightedIndex === index
+	
+	console.log(`ListItem start rendering`)
+
+	return (
+		<li
+			key={city.id}
+			{...getItemProps({
+				index,
+				item: city,
+				style: {
+					fontWeight: isSelected ? 'bold' : 'normal',
+					backgroundColor: isHighlighted ? 'lightgray' : 'inherit',
+				},
+			})}
+		>
+			{city.name}
+		</li>
+	)
+})
